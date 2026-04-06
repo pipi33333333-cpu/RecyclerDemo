@@ -3,6 +3,7 @@ package com.example.recyclerdemo;
 import static android.widget.Toast.makeText;
 
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -10,6 +11,8 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -22,6 +25,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
+
+    private ActivityResultLauncher<String> requestPermissionLauncher=
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted->{
+                if(isGranted){
+                    Toast.makeText(this,"Permission granted",Toast.LENGTH_SHORT).show();
+
+
+                }else{
+                    Toast.makeText(this,"Permission denied",Toast.LENGTH_SHORT).show();
+                }
+                });
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +59,7 @@ public class MainActivity extends AppCompatActivity {
             public void onItemClick(int position) {
                 String clickedName = myFriends.get(position);
                 makeText(MainActivity.this, "Clicked: " + clickedName, Toast.LENGTH_SHORT).show();
+
 
             }
         });
@@ -104,6 +120,22 @@ public class MainActivity extends AppCompatActivity {
         boolean testResult = sp.getBoolean("is_logged_in",false);
         Toast.makeText(this,"The login status written to the hard drive is "+testResult,Toast.LENGTH_LONG).show();
 
+        Button camera = findViewById(R.id.btn_camera);
+        camera.setOnClickListener(new View.OnClickListener(){
+            @Override
+            public void onClick(View v) {
+                if(checkSelfPermission(android.Manifest.permission.CAMERA)== PackageManager.PERMISSION_GRANTED){
+                    Toast.makeText(MainActivity.this,"Permission granted",Toast.LENGTH_SHORT).show();
+
+                }else{
+                    requestPermissionLauncher.
+                            launch(android.Manifest.permission.CAMERA);
+
+
+                }
+            }
+
+        });
 
 
 
