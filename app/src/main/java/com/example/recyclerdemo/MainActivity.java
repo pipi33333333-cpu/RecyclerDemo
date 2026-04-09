@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
@@ -26,16 +27,29 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
+
+    private  ActivityResultLauncher<Void> takepictureLauncher =
+            registerForActivityResult(new ActivityResultContracts.TakePicturePreview(),result->{
+                if(result!=null){
+                    ImageView imageView = findViewById(R.id.imageView);
+                    imageView.setImageBitmap(result);
+
+                }else{
+                    Toast.makeText(this,"No picture taken...",Toast.LENGTH_SHORT).show();
+                }
+            });
+
     private ActivityResultLauncher<String> requestPermissionLauncher=
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted->{
                 if(isGranted){
-                    Toast.makeText(this,"Permission granted",Toast.LENGTH_SHORT).show();
+                    takepictureLauncher.launch(null);
 
 
                 }else{
                     Toast.makeText(this,"Permission denied",Toast.LENGTH_SHORT).show();
                 }
                 });
+
 
 
     @Override
@@ -120,13 +134,13 @@ public class MainActivity extends AppCompatActivity {
         boolean testResult = sp.getBoolean("is_logged_in",false);
         Toast.makeText(this,"The login status written to the hard drive is "+testResult,Toast.LENGTH_LONG).show();
 
-        Button camera = findViewById(R.id.btn_camera);
+        ImageView camera = findViewById(R.id.imageView);
+
         camera.setOnClickListener(new View.OnClickListener(){
             @Override
             public void onClick(View v) {
                 if(checkSelfPermission(android.Manifest.permission.CAMERA)== PackageManager.PERMISSION_GRANTED){
-                    Toast.makeText(MainActivity.this,"Permission granted",Toast.LENGTH_SHORT).show();
-
+                    takepictureLauncher.launch(null);
                 }else{
                     requestPermissionLauncher.
                             launch(android.Manifest.permission.CAMERA);
